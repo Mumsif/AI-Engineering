@@ -1,14 +1,32 @@
-import requests
+class DataValidator:
+    def __init__(self):
+        self.errors = []
+    
+    def validate_email(self, email):
+        if "@" not in email:
+            self.errors.append(f"Invalid email: {email}")
+            return False
+        return True
+    
+    def validate_age(self, age):
+        if age < 0 or age > 150:
+            self.errors.append(f"Invalid age: {age}")
+            return False
+        return True
+    
+    def get_errors(self):
+        return self.errors
 
-latitude = 7.218
-longitude = 81.854
+# Use the validator
+validator = DataValidator()
 
-url = f"https://api.open-meteo.com/v1/forecast?latitude={latitude}&longitude={longitude}&current=temperature_2m,wind_speed_10m&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m"
+# Notice: we don't pass self, just the email
+validator.validate_email(email="bad-email")
+validator.validate_age(age=200)
 
-response = requests.get(url)
-if response.status_code == 200:
-    data = response.json()
-    current_temperature = data['current']['temperature_2m']
-    current_wind_speed = data['current']['wind_speed_10m']
-    print(f"Current Temperature: {current_temperature}°C")
-    print(f"Current Wind Speed: {current_wind_speed} m/s")
+# Or using positional arguments
+validator.validate_email("another-bad-email")
+validator.validate_age(150)
+
+print(validator.get_errors())
+# ['Invalid email: bad-email', 'Invalid age: 200', 'Invalid email: another-bad-email']
